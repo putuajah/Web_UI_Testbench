@@ -6,12 +6,18 @@
          from Arduino IDE by connecting your PC to the ESP32 AP).
   Note: Set OTA password below if desired. Connect PC to ESP AP (SSID/TestBench-AP)
         then choose the network port in Arduino IDE (or use espota.py if needed).
-  - Wifi AP
-  ssid : TestBench-AP
-  pass : testbench123
-  - OTA AP
-  *ota_hostname = "testbench-ota"
-  *ota_password = "kopisusu"
+ Wifi AP
+ ssid : TestBench-AP
+ pass : testbench123
+ OTA AP
+ *ota_hostname = "testbench-ota"
+ *ota_password = "kopisusu"
+
+ ------------Update Pin untuk mengatasi touchscreen error----------
+BUTTON_A_PIN 4 ---> pindah 34
+BUTTON_B_PIN 5 ---> pindah 35
+TOUCH_CS   35 ---> pindah 5
+TOUCH_IRQ  34 ---> pindah 4
 */
 
 #include <TFT_eSPI.h>
@@ -38,8 +44,8 @@
 #define COLOR_BTN_SEL    0x07FF
 
 // -------- PIN MAPPING --------
-#define BUTTON_A_PIN 4
-#define BUTTON_B_PIN 5
+#define BUTTON_A_PIN 34   // Pull up (3v3 --> 10K --> tombol 2 kaki <-- gnd)
+#define BUTTON_B_PIN 35   // Pull up (3v3 --> 10K --> tombol 2 kaki <-- gnd)
 #define LED1_PIN 16
 #define LED2_PIN 17
 #define SERVO1_PIN 33
@@ -55,13 +61,20 @@
 TFT_eSPI tft = TFT_eSPI();
 Servo servo1, servo2, servo3;
 
-#define TOUCH_CS   35
-#define TOUCH_IRQ  34
+#define TOUCH_CS   5
+#define TOUCH_IRQ  4
 #define TOUCH_CLK  25
 #define TOUCH_DOUT 26
 #define TOUCH_DIN  32
 SPIClass touchSPI(VSPI);
 XPT2046_Touchscreen ts(TOUCH_CS, TOUCH_IRQ);
+/*Pin TFT ILI9341 display untuk ESP32 Dev board
+TFT_MISO 19
+TFT_MOSI 23
+TFT_SCLK 18
+TFT_CS   15  // Chip select control pin
+TFT_DC    2  // Data Command control pin
+TFT_RST  -1  // Set TFT_RST to -1 if display RESET is connected to ESP32 board RST */
 
 // -------- EEPROM ADDRESSES --------
 #define EEPROM_ADDR_KLIRING     0
@@ -128,7 +141,7 @@ const char* settingsMenuItems[] = {
   "Set Durasi Pengujian","Set Buzzer","Kalibrasi Sensor","Wireless","Reboot","Reset EEPROM"
 };
 int settingsMenuIndex = 0;
-const char* testServoMenuItems[] = {"Servo1","Servo2","Servo3"};
+const char* testServoMenuItems[] = {"Servo-1","Servo-2","Servo-3"};
 int testServoMenuIndex = 0;
 
 unsigned long menuModeStart = 0;
@@ -169,8 +182,8 @@ bool buzzerBlinkActive=false;
 unsigned long buzzerBlinkEndTime=0;
 unsigned long buzzerToggleTime=0;
 bool buzzerState=false;
-const unsigned long DEFAULT_BUZZER_TOTAL=5000;
-const unsigned long DEFAULT_BUZZER_INTERVAL=500;
+const unsigned long DEFAULT_BUZZER_TOTAL=4000;
+const unsigned long DEFAULT_BUZZER_INTERVAL=250;
 
 // wifi + web
 const char *ssid = "TestBench-AP";
@@ -1297,15 +1310,15 @@ void handleAPI() {
    if (id == 1) {
    servo1.write(pos);
    servoPos1 = pos;
-   Serial.printf("Moved servo1 to %d\n", pos);
+   Serial.printf("Moved servo-1 to %d\n", pos);
    } else if (id == 2) {
    servo2.write(pos);
    servoPos2 = pos;
-   Serial.printf("Moved servo2 to %d\n", pos);
+   Serial.printf("Moved servo-2 to %d\n", pos);
    } else if (id == 3) {
    servo3.write(pos);
    servoPos3 = pos;
-   Serial.printf("Moved servo3 to %d\n", pos);
+   Serial.printf("Moved servo-3 to %d\n", pos);
    } else {
    Serial.printf("Invalid servo id: %d\n", id);
    }
@@ -1496,9 +1509,9 @@ void updateDisplay() {
   else if (menuLevel == WIRELESS_MENU) { snprintf(line0,31,"Wireless: %s", wirelessEnabled ? "ON" : "OFF"); snprintf(line1,31,"+:ON/OFF  M:Save"); }
   else if (menuLevel == TEST_SERVO_MENU) { snprintf(line0,31,"TEST %s", testServoMenuItems[testServoMenuIndex]); snprintf(line1,31,"+:Close  -:Open"); }
   else if (menuLevel == SERVO_DEGREE_MENU) {
-    if (sdStep == SD_SELECT_SERVO) { snprintf(line0,31,"Pilih Servo:"); snprintf(line1,31, sd_servo_idx==0 ? "Servo1 " : (sd_servo_idx==1 ? "Servo2 " : "Servo3 ")); }
+    if (sdStep == SD_SELECT_SERVO) { snprintf(line0,31,"Pilih Servo:"); snprintf(line1,31, sd_servo_idx==0 ? "Servo-1 " : (sd_servo_idx==1 ? "Servo-2 " : "Servo-3 ")); }
     else if (sdStep == SD_SELECT_POS) { snprintf(line0,31,"Posisi Servo :"); snprintf(line1,31, sd_pos_idx==0 ? "CLOSE" : "OPEN"); }
-    else { snprintf(line0,31,"%s%s", sd_servo_idx==0 ? "Servo1 " : (sd_servo_idx==1 ? "Servo2 " : "Servo3 "), sd_pos_idx==0 ? "CLOSE" : "OPEN"); snprintf(line1,31,"Deg:%d +/-  M:Save", sd_degree_tmp); }
+    else { snprintf(line0,31,"%s%s", sd_servo_idx==0 ? "Servo-1 " : (sd_servo_idx==1 ? "Servo-2 " : "Servo-3 "), sd_pos_idx==0 ? "CLOSE" : "OPEN"); snprintf(line1,31,"Deg:%d +/-  M:Save", sd_degree_tmp); }
   }
   else if (menuLevel == INPUT_SERVO_MENU) { snprintf(line0,31,"Pilih Servo Input:"); snprintf(line1,31, inputServo==1 ? "Menggunakan Servo S1":"Menggunakan Servo S3"); }
   else if (menuLevel == INPUT_SERVO_SPEED_MENU) {
@@ -1871,8 +1884,8 @@ void handleStateMachine() {
 
 void handleFlashing() {
   unsigned long now=millis();
-  if (led1_flash) { if (now - led1_flash_timer > 500) { led1_flash_timer = now; led1_on = !led1_on; digitalWrite(LED1_PIN, led1_on ? HIGH : LOW); } }
-  if (led2_flash) { if (now - led2_flash_timer > 500) { led2_flash_timer = now; led2_on = !led2_on; digitalWrite(LED2_PIN, led2_on ? HIGH : LOW); } }
+  if (led1_flash) { if (now - led1_flash_timer > 250) { led1_flash_timer = now; led1_on = !led1_on; digitalWrite(LED1_PIN, led1_on ? HIGH : LOW); } }
+  if (led2_flash) { if (now - led2_flash_timer > 250) { led2_flash_timer = now; led2_on = !led2_on; digitalWrite(LED2_PIN, led2_on ? HIGH : LOW); } }
 }
 
 void handleSerialInput() {
