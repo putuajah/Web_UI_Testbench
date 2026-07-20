@@ -31,7 +31,7 @@ sehingga operator dapat mengkonfigurasi dan menjalankan pengujian tanpa perlu me
 ---
 
 ## Perangkat keras yang digunakan
-- ESP32 (board apa pun yang kompatibel, contoh: ESP32 DevKit)
+- ESP32 (board apa pun yang kompatibel, contoh: ESP32 DevKit V1 -> teruji)
 - Layar TFT 2.4" (TFT_eSPI)
 - Touch controller XPT2046 (touch SPI custom)
 - 3 x Servo (servo1, servo2, servo3)
@@ -43,15 +43,15 @@ sehingga operator dapat mengkonfigurasi dan menjalankan pengujian tanpa perlu me
 - Wiring sesuai pin di source (lihat bagian Wiring)
 
 Pin default (sesuaikan di kode jika berbeda):
-- BUTTON_A_PIN = GPIO4
-- BUTTON_B_PIN = GPIO5
+- BUTTON_A_PIN = GPIO34
+- BUTTON_B_PIN = GPIO35
 - LED1_PIN = GPIO16
 - LED2_PIN = GPIO17
 - SERVO1_PIN = GPIO33
 - SERVO2_PIN = GPIO13
 - SERVO3_PIN = GPIO14
 - BUZZER_PIN = GPIO27
-- TOUCH_CS = GPIO35, TOUCH_IRQ = GPIO34, TOUCH_CLK = GPIO25, TOUCH_DOUT = GPIO26 (MISO), TOUCH_DIN = GPIO32 (MOSI)
+- TOUCH_CS = GPIO5, TOUCH_IRQ = GPIO4, TOUCH_CLK = GPIO25, TOUCH_DOUT = GPIO26 (MISO), TOUCH_DIN = GPIO32 (MOSI)
 - DS18_PIN   = 22     <-- (UPDATE)
 - FLOW_PIN   = 21     <-- (UPDATE)
 
